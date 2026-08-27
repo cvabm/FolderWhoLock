@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Compile
+        shell: cmd
+        run: build.bat
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path -LiteralPath 'FolderWhoLock.exe')) {
+            throw 'FolderWhoLock.exe was not produced'
+          }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -LiteralPath @(
+            'FolderWhoLock.exe',
+            'README.md',
+            '启动.bat',
+            '添加到右键菜单.bat',
+            '从右键菜单移除.bat'
+          ) -Destination dist
+          if (Test-Path -LiteralPath 'FolderWhoLock.zip') {
+            Remove-Item -LiteralPath 'FolderWhoLock.zip' -Force
+          }
+          Compress-Archive -Path 'dist\*' -DestinationPath 'FolderWhoLock.zip' -Force
+          Get-Item FolderWhoLock.exe, FolderWhoLock.zip | Format-Table Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FolderWhoLock
+          path: |
+            FolderWhoLock.exe
+            FolderWhoLock.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            FolderWhoLock.exe
+            FolderWhoLock.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true

@@ -1,8 +1,21 @@
 # FolderWhoLock
 
+[![Build](https://github.com/cvabm/FolderWhoLock/actions/workflows/build.yml/badge.svg)](https://github.com/cvabm/FolderWhoLock/actions/workflows/build.yml)
+
 Windows 文件夹占用查看器：找出谁占用了文件夹或文件，并可强制结束占用进程。
 
 需要管理员权限（已在清单中声明）。
+
+## 下载
+
+到 [Releases](https://github.com/cvabm/FolderWhoLock/releases) 下载最新的 `FolderWhoLock.zip`（含 exe 和右键菜单脚本）。每次推送 `main` 也会在 [Actions](https://github.com/cvabm/FolderWhoLock/actions) 里留下构建产物。
+
+打 `v*` 标签后会自动编译并发布：
+
+```bat
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ## 功能
 
